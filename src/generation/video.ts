@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { usesDirectApis, type Config } from '../config.js';
 import { TopMediaiError, type ReferenceImage, type ReferenceMedia } from '../types.js';
@@ -259,7 +260,8 @@ export class VideoAdapter implements Adapter {
       // Preserve legacy no-reference digests when all newly exposed options are absent.
       ...(isReference(operation) || params.real_duration !== undefined || params.generate_audio !== undefined || videoModel(Number(params.model_type))?.forced_audio ? { operation, billing: body, reference_media: referenceMedia } : {}) } };
   }
-  async create(params: Record<string, unknown>, referenceImages?: ReferenceImage[], referenceMedia?: ReferenceMedia[]): Promise<Outcome> {
+  async create(params: Record<string, unknown>, referenceImages?: ReferenceImage[], referenceMedia?: ReferenceMedia[], signal?: AbortSignal,
+    submission?: Pick<GenerationTask, 'task_handle'>): Promise<Outcome> {
     this.assertContract();
     const parsed = this.validate(params);
     const { first_reference_image_id, end_reference_image_id, aspect_ratio, content, operation: _operation, reference_images: imageInputs,
@@ -279,9 +281,13 @@ export class VideoAdapter implements Adapter {
     const referenceBody = reference ? { fusion_imgs: fusion ?? [], aspect_ratio,
       ...(referenceModels[Number(parsed.model_type)]?.omni ? { seedance_generation_mode: operation === 'omni_reference_to_video' ? 'allInOne' : 'keyframes',
         video_list: media.filter(asset => asset.media_type === 'video').map(asset => this.media(asset)), audio_list: media.filter(asset => asset.media_type === 'audio').map(asset => this.media(asset)) } : {}) } : {};
+    // Seedance 2.5 all-in-one requires Omni v2. Reuse the durable local intent
+    // UUID so a lost response does not lose the backend submission identity.
+    const omniProtocol = parsed.model_type === 38 && operation === 'omni_reference_to_video'
+      ? { omni_protocol: 2, omni_request_id: submission?.task_handle ?? randomUUID() } : {};
     // The backend infers task_type from these frame URLs. shot_content is the
     // actual generation prompt; content is retained for legacy task metadata.
-    const data = record(await this.api.request('/ai_video/generation', { body: { ...base, content, shot_content: prompt,
+    const data = record(await this.api.request('/ai_video/generation', { signal, body: { ...base, ...omniProtocol, content, shot_content: prompt,
       ...(reference ? referenceBody : frameAsReference(Number(parsed.model_type), operation) ? { fusion_imgs: urls.map(img_url => ({ type: 'subject', img_url })), aspect_ratio }
         : urls.length ? { first_image_url: urls[0], ...(urls[1] ? { end_image_url: urls[1] } : {}) } : { aspect_ratio }),
       real_duration: videoSeconds(Number(parsed.model_type), Number(parsed.duration), real_duration as number | undefined, operation), is_public: '0', source: this.config.source,

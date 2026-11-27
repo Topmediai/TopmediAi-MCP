@@ -60,7 +60,15 @@ async function fixture(t: TestContext, environment: 'production' | 'production' 
       ] };
     } else if (url.pathname === '/ai_video/price/preview') data = { ...body, consume: state.unitPrice ?? 1.8, ...(state.unitPrice !== undefined ? { real_duration: -1 } : {}), points: 99, price_rule_id: 71, version: 'v1' };
     else if (url.pathname === '/ai_video/consume_preview') data = { ...body, consume: 1.8, points: 2, ...state.effective };
-    else if (url.pathname === '/ai_video/generation') { if (state.submitFailure) throw new Error('Uncertain submission'); data = { task_id: '9001' }; }
+    else if (url.pathname === '/ai_video/generation') {
+      // Mirror the deployed Omni v2 gate, before any task can be accepted.
+      if (body.model_type === 38 && body.seedance_generation_mode === 'allInOne'
+        && (body.omni_protocol !== 2 || !/^[a-f0-9-]{36}$/.test(body.omni_request_id ?? ''))) {
+        return new Response(JSON.stringify({ status: 410, check_code: 400000, message: 'Refresh the page to continue.',
+          data: { reason: 'page_refresh_required', retryable: false } }), { status: 410, headers: { 'Content-Type': 'application/json' } });
+      }
+      if (state.submitFailure) throw new Error('Uncertain submission'); data = { task_id: '9001' };
+    }
     else if (url.pathname === '/ai_video/batch/detail') data = { data_list: [{ task_id: '9001', task_status: 2, audio_url: 'https://media.fixture.invalid/video.mp4' }] };
     else assert.fail(`Unexpected route ${url.pathname}`);
     return new Response(JSON.stringify({ status: 200, check_code: 200000, data }));
@@ -234,6 +242,55 @@ test('Seedance 2.5 explicitly enables longer media uploads while older models ke
   assert.equal(quote.params.real_duration, 30);
   await assert.rejects(f.service.estimate('video', { ...params, model_type: 26, duration: 48, real_duration: 15 }), code('INVALID_REFERENCE_MEDIA'));
   assert.ok(!f.calls.some(call => call.path === '/ai_video/generation'));
+});
+
+test('Seedance 2.5 Omni v2 accepts two images and a full recording with a durable submission identity', async t => {
+  const f = await fixture(t), file = resolve(f.root, 'recording.wav');
+  const server = createServer(f.cfg), client = new Client({ name: 'seedance-v2-test', version: '1' });
+  const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+  await server.connect(serverTransport); await client.connect(clientTransport);
+  t.after(async () => { await client.close(); await server.close(); });
+  const call = async (name: string, args: Record<string, unknown>) => {
+    const result = await client.callTool({ name, arguments: args });
+    assert.equal(result.isError, undefined, JSON.stringify(result.content)); return result.structuredContent as any;
+  };
+  await run('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-f', 'lavfi', '-i', 'sine=frequency=440:duration=16.7335', '-y', file], { windowsHide: true });
+  const first = await f.images.uploadReferenceImage(f.file), second = await f.images.uploadReferenceImage(f.file), audio = await f.media.upload(file, 'audio', 38);
+  const params = { ...omni, model_type: 38, duration: 58, real_duration: 17, generate_audio: true,
+    content: 'Use @Image1 for the lead, @Image2 for the can and @Audio1 at original speed.',
+    reference_images: [{ reference_image_id: first.reference_image_id }, { reference_image_id: second.reference_image_id }], reference_audio_ids: [audio.reference_media_id] };
+  const quote = await call('estimate_video_cost', params), task = await call('generate_video', { quote_id: quote.quote_id, request_id: 'seedance25-v2', budget });
+  assert.equal(task.status, 'queued');
+  const submitted = f.calls.find(c => c.path === '/ai_video/generation')!.body;
+  assert.equal(submitted.omni_protocol, 2); assert.equal(submitted.omni_request_id, task.task_handle);
+  assert.equal(submitted.seedance_generation_mode, 'allInOne');
+  assert.equal(submitted.real_duration, 17); assert.equal(submitted.duration, 58); assert.equal(submitted.mode, 55);
+  assert.equal(submitted.shot_content, 'Use [Image1] for the lead, [Image2] for the can and [Audio1] at original speed.');
+  assert.deepEqual(submitted.fusion_imgs.map((image: { img_url: string }) => image.img_url), [first.url, second.url]);
+  assert.deepEqual(submitted.audio_list, [audio.url]); assert.equal(submitted.generate_audio_switch, '1');
+  assert.equal(submitted.preflight_id, undefined); assert.equal(submitted.confirmation_id, undefined); assert.equal(submitted.quote_id, undefined);
+  assert.equal((await new GenerationService(f.cfg).generate('video', quote.quote_id, 'seedance25-v2', {})).task_handle, task.task_handle);
+  assert.equal((await call('get_generation_task', { task_handle: task.task_handle })).status, 'completed');
+  assert.equal(f.calls.filter(c => c.path === '/ai_video/generation').length, 1);
+
+  const next = await f.service.estimate('video', params); f.state.submitFailure = true;
+  const uncertain = await f.service.generate('video', next.quote_id, 'seedance25-lost-response', budget);
+  assert.equal(uncertain.status, 'submission_unknown');
+  assert.equal(f.calls.filter(c => c.path === '/ai_video/generation').at(-1)!.body.omni_request_id, uncertain.task_handle);
+  assert.notEqual(uncertain.task_handle, task.task_handle);
+  assert.equal((await new GenerationService(f.cfg).generate('video', next.quote_id, 'seedance25-lost-response', {})).task_handle, uncertain.task_handle);
+  assert.equal(f.calls.filter(c => c.path === '/ai_video/generation').length, 2);
+});
+
+test('Omni v2 fields do not alter Seedance keyframes or older all-in-one contracts', async t => {
+  const f = await fixture(t), image = await f.images.uploadReferenceImage(f.file);
+  for (const [model_type, duration, operation, modeName] of [[38, 58, 'reference_to_video', 'keyframes'], [26, 48, 'omni_reference_to_video', 'allInOne']] as const) {
+    const quote = await f.service.estimate('video', { ...omni, model_type, duration, operation, content: '@Image1 moves', reference_images: [{ reference_image_id: image.reference_image_id }] });
+    assert.equal((await f.service.generate('video', quote.quote_id, `contract-${model_type}`, budget)).status, 'queued');
+    const body = f.calls.filter(c => c.path === '/ai_video/generation').at(-1)!.body;
+    assert.equal(body.seedance_generation_mode, modeName);
+    assert.equal(body.omni_protocol, undefined); assert.equal(body.omni_request_id, undefined);
+  }
 });
 
 test('per-second price rules use backend decimal HALF_UP totals rather than comparing unit prices', async t => {

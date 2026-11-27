@@ -36,6 +36,12 @@ export function backendResponseError(payload: unknown, timing: Timing, secrets: 
     return new TopMediaiError('LOGIN_REQUIRED', 'Your login has expired. Please sign in again.', undefined,
       { ...details, category: 'authentication', suggestion: 'Sign in to TopMediai again, then check the original generation history before submitting a new paid request.' });
   }
+  const reason = data.data && typeof data.data === 'object' && !Array.isArray(data.data)
+    ? (data.data as Record<string, unknown>).reason : undefined;
+  if ((timing.http_status === 410 || status === 410) && check === 400000 && reason === 'page_refresh_required') {
+    return new TopMediaiError('CLIENT_UPDATE_REQUIRED', 'The installed MCP uses an outdated video generation protocol.', undefined,
+      { ...details, category: 'business', suggestion: 'Update TopMediai MCP and reconnect it. Check the original task history before creating a new paid request; this submission will not be retried automatically.' });
+  }
   const httpFailed = timing.http_status !== undefined && (timing.http_status < 200 || timing.http_status >= 300);
   // Backends may report successful responses through status=200 or status=200000.
   const statusSucceeded = status === 200 || status === 200000;

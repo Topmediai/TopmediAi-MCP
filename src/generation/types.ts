@@ -54,6 +54,7 @@ export interface Adapter {
   validate(input: unknown): Record<string, unknown>;
   models(): Promise<object>;
   estimate(params: Record<string, unknown>, signal?: AbortSignal): Promise<Estimate>;
-  create(params: Record<string, unknown>, referenceImages?: ReferenceImage[], referenceMedia?: ReferenceMedia[], signal?: AbortSignal): Promise<Outcome>;
+  create(params: Record<string, unknown>, referenceImages?: ReferenceImage[], referenceMedia?: ReferenceMedia[], signal?: AbortSignal,
+    submission?: Pick<GenerationTask, 'task_handle'>): Promise<Outcome>;
   poll(task: GenerationTask): Promise<Outcome>;
 }

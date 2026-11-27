@@ -91,6 +91,20 @@ test('unknown business errors retain plain product messages but not credentials,
   }
 });
 
+test('the Omni protocol rejection explains client updates without exposing raw payloads or retrying', async t => {
+  const payload = { status: 410, check_code: 400000, message: token, data: { reason: 'page_refresh_required', retryable: true, token } };
+  const error = backendResponseError(payload, { ...timing, http_status: 410 }, [token])!;
+  assert.equal(error.code, 'CLIENT_UPDATE_REQUIRED');
+  assert.match(error.requestDetails!.suggestion!, /update|Update/);
+  assert.ok(!JSON.stringify(error).includes(token));
+  assert.equal(backendResponseError({ ...payload, data: { reason: 'another_reason' } }, { ...timing, http_status: 410 })?.code, 'HTTP_ERROR');
+  assert.equal(backendResponseError(undefined, { ...timing, http_status: 410 })?.code, 'HTTP_ERROR');
+  const f = await fixture(t); let calls = 0;
+  t.mock.method(globalThis, 'fetch', async () => { calls++; return json(payload, 410); });
+  await assert.rejects(f.api.request('/ai_video/generation', { body: {} }), code => code instanceof TopMediaiError && code.code === 'CLIENT_UPDATE_REQUIRED');
+  assert.equal(calls, 1);
+});
+
 test('image and multimedia transports expose the same business reason and preserve HTTP diagnostics', async t => {
   const { backend, api, config } = await fixture(t);
   t.mock.method(globalThis, 'fetch', async () => json({ status: 400, check_code: 400030, message: 'private internal details' }));

@@ -85,7 +85,7 @@ export class GenerationService {
     // Intent is durable before the single paid POST; no network work holds the store lock.
     const stopHeartbeat = this.heartbeat(prepared.task);
     let outcome;
-    try { outcome = await adapter.create(quote.params, fresh.reference_images, fresh.reference_media, signal); }
+    try { outcome = await adapter.create(quote.params, fresh.reference_images, fresh.reference_media, signal, { task_handle: prepared.task.task_handle }); }
     catch (error) { outcome = { status: 'submission_unknown' as const, remote: {}, artifacts: [], error: requestFailure(error) }; }
     await stopHeartbeat();
     return this.store.transaction(async state => {
