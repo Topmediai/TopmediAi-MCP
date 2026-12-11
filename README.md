@@ -86,8 +86,9 @@ Prefer image previews after completion. For expired image links, query the origi
 
 ## Video ad skills
 
-Codex and Cursor include two skills for making video ads. Refresh the plugin or rerun the Cursor installer after updating, then check that both skills appear in the client.
+Codex and Cursor include three skills for making video ads. Refresh the plugin or rerun the Cursor installer after updating, then check that all three skills appear in the client.
 
+- [`christmas-bakery-commercial`](plugin/skills/christmas-bakery-commercial/SKILL.md) creates a Christmas bakery ad from product photos, a logo, and a slogan. It defaults to 30 seconds and also supports 27 seconds. You can request a script only. Full production uses Python 3.9+ for the bundled preflight checks of local references, the quoted request, and the recorded authorization.
 - [`ugc-video-ad`](plugin/skills/ugc-video-ad/SKILL.md) uses product photos and selling points to draft or produce presenter, unboxing, and review videos. You can ask for a script or prompt only.
 - [`clone-video-ad`](plugin/skills/clone-video-ad/SKILL.md) analyzes a reference ad and can hand off an adapted concept to `ugc-video-ad` for production. Its optional depth workflow sets up local dependencies and a model on first use. See [reference media upload requirements](#uploading-reference-media) before using a depth clip as a reference.
 

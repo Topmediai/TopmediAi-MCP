@@ -149,7 +149,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     console.log(`Installed TopMediAi-MCP for Cursor (${installed.environment}). No account token was copied into the configuration.`);
     console.log(`MCP configuration: ${installed.configPath}`);
     console.log(`Shared skill: ${installed.skillPath}`);
-    console.log('Installed ugc-video-ad and clone-video-ad with their supporting files.');
+    console.log('Installed ugc-video-ad, clone-video-ad and christmas-bakery-commercial with their supporting files.');
     for (const backup of installed.backups) console.log(`Previous file backup: ${backup}`);
     console.log(`Local MCP check: version=${check.server_version}, environment=${check.environment}, tools=${check.tool_count}, credential_configured=${check.token_configured}, credential_refresh=${check.credential_refresh_enabled}. This checks a separate process, not tools in the current Cursor chat or backend login validity.`);
     console.log('In Cursor, enable topmediai under MCP settings and call get_service_status in an Agent chat. If tools are missing, refresh/reconnect the server and try a new chat. A project .cursor/mcp.json entry with the same server name can override the global entry.');

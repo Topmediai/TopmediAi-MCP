@@ -16,5 +16,16 @@
   "clone-video-ad/scripts/requirements.in",
   "clone-video-ad/scripts/requirements.lock",
   "clone-video-ad/scripts/run_depth.ps1",
-  "clone-video-ad/scripts/run_depth.sh"
+  "clone-video-ad/scripts/run_depth.sh",
+  "christmas-bakery-commercial/SKILL.md",
+  "christmas-bakery-commercial/agents/openai.yaml",
+  "christmas-bakery-commercial/references/assets-and-scale.md",
+  "christmas-bakery-commercial/references/endcard-design.md",
+  "christmas-bakery-commercial/references/mcp-execution.md",
+  "christmas-bakery-commercial/references/packet-contract.md",
+  "christmas-bakery-commercial/references/production.md",
+  "christmas-bakery-commercial/references/quality-and-status.md",
+  "christmas-bakery-commercial/references/story-and-audio.md",
+  "christmas-bakery-commercial/references/workflow.md",
+  "christmas-bakery-commercial/scripts/preflight.py"
 ]

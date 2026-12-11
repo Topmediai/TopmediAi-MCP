@@ -1,0 +1,8 @@
+interface:
+  display_name: "Christmas Bakery Commercial"
+  short_description: "Create a Christmas bakery ad from product and brand assets"
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "topmediai"
+      description: "TopMediai image and video production tools"

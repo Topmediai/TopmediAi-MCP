@@ -303,3 +303,42 @@ test('per-second price rules use backend decimal HALF_UP totals rather than comp
   f.state.effective = { consume: 1.62 };
   await assert.rejects(f.service.estimate('video', params), code('PRICE_UNAVAILABLE'));
 });
+
+test('Christmas bakery quotes five ordered photos and resumes the original 30-second or 27-second ad', async t => {
+  const f = await fixture(t);
+  const server = createServer(f.cfg);
+  const client = new Client({ name: 'christmas-bakery-test', version: '1' });
+  const [host, worker] = InMemoryTransport.createLinkedPair();
+  await server.connect(worker);
+  await client.connect(host);
+  t.after(async () => { await client.close(); await server.close(); });
+  const call = async (name: string, args: Record<string, unknown>) => {
+    const result = await client.callTool({ name, arguments: args });
+    assert.equal(result.isError, undefined, JSON.stringify(result.content));
+    return result.structuredContent as Record<string, unknown>;
+  };
+  const roles = ['product', 'logo', 'cast', 'scene', 'scale'];
+  const references = [];
+  for (const role of roles) {
+    const upload = await call('upload_reference_image', { file_path: f.file });
+    references.push({ reference_image_id: upload.reference_image_id, type: role === 'scene' ? 'background' : 'subject' });
+  }
+  for (const seconds of [30, 27]) {
+    const request = { model_type: 38, duration: 58, real_duration: seconds, mode: 55, aspect_ratio: 2,
+      operation: 'omni_reference_to_video', generate_audio: true, reference_images: references,
+      content: roles.map((role, index) => `@Image${index + 1} ${role}`).join(', ') };
+    const quote = await call('estimate_video_cost', request);
+    const flow = { flow_id: `bakery-${seconds}`, steps: [{ kind: 'video', quote_id: quote.quote_id }] };
+    const plan = await call('review_generation_plan', flow);
+    assert.equal(plan.confirmation_required, true);
+    const approved = await call('review_generation_plan', { ...flow, confirmed_plan_id: plan.plan_id });
+    assert.equal(approved.confirmation_required, false);
+    const submit = { quote_id: quote.quote_id, request_id: flow.flow_id, budget };
+    const task = await call('generate_video', submit);
+    assert.equal((await call('get_generation_task', { task_handle: task.task_handle })).status, 'completed');
+    assert.equal((await call('generate_video', submit)).task_handle, task.task_handle);
+  }
+  const created = f.calls.filter(call => call.path === '/ai_video/generation');
+  assert.deepEqual(created.map(call => call.body.real_duration), [30, 27]);
+  assert.ok(created.every(call => call.body.fusion_imgs.length === roles.length));
+});
