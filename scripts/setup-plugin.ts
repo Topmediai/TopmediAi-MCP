@@ -37,8 +37,9 @@ export function pluginConfiguration(environment: Environment = DEFAULT_ENVIRONME
   } } };
 }
 
-export async function setupPlugin(environment: Environment = DEFAULT_ENVIRONMENT, env: NodeJS.ProcessEnv = process.env) {
+export async function setupPlugin(environment: Environment = DEFAULT_ENVIRONMENT, env: NodeJS.ProcessEnv = process.env, settings: Record<string, string> = {}) {
   const config = pluginConfiguration(environment, env); // Validate before touching the generated file.
+  Object.assign(config.mcpServers.topmediai.env, settings);
   await mkdir(resolve(ROOT, 'plugin'), { recursive: true });
   await writeFile(resolve(ROOT, 'plugin/.mcp.json'), JSON.stringify(config, null, 2) + '\n');
   return config;

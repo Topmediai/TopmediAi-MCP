@@ -103,7 +103,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env, credentialLoade
     uploadHost, uploadRoot, uploadPublicOrigin, ffmpegPath, ffprobePath,
     musicHost, ttsHost, audioTimeoutMs,
     credentialSource: explicitToken ? 'environment' : credential ? 'system-store' : 'none',
-    dataDir: resolve(env.TOPMEDIAI_DATA_DIR ?? resolve(ROOT, '.data'), `${environment}-${identity}`),
+    dataDir: resolve(env.TOPMEDIAI_DATA_DIR ?? resolve(env.TOPMEDIAI_INSTALL_ROOT || ROOT, '.data'), `${environment}-${identity}`),
     timeoutMs: 60_000,
   };
 }
@@ -154,6 +154,6 @@ export function loadAuthConfig(environment: Environment = DEFAULT_ENVIRONMENT, e
   return { environment, webOrigin, memberOrigin };
 }
 export function loadLocalEnv(): void {
-  const envFile = resolve(ROOT, '.env');
+  const envFile = resolve(process.env.TOPMEDIAI_INSTALL_ROOT || ROOT, '.env');
   if (existsSync(envFile)) process.loadEnvFile(envFile);
 }

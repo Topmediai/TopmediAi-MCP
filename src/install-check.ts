@@ -5,7 +5,7 @@ import { TopMediaiError } from './types.js';
 /** Local handshake only. This cannot prove tools are attached to the user's current chat. */
 export async function checkPluginServer(launch: StdioServerParameters) {
   const client = new Client({ name: 'topmediai-install-check', version: '1.0.0' });
-  const transport = new StdioClientTransport({ ...launch, stderr: 'pipe' });
+  const transport = new StdioClientTransport({ ...launch, env: { ...launch.env, TOPMEDIAI_AUTO_UPDATE: '0' }, stderr: 'pipe' });
   // Drain diagnostics without displaying raw configuration or upstream errors.
   transport.stderr?.on('data', () => {});
   try {

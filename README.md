@@ -92,6 +92,12 @@ Codex and Cursor include three skills for making video ads. Refresh the plugin o
 - [`ugc-video-ad`](plugin/skills/ugc-video-ad/SKILL.md) uses product photos and selling points to draft or produce presenter, unboxing, and review videos. You can ask for a script or prompt only.
 - [`clone-video-ad`](plugin/skills/clone-video-ad/SKILL.md) analyzes a reference ad and can hand off an adapted concept to `ugc-video-ad` for production. Its optional depth workflow sets up local dependencies and a model on first use. See [reference media upload requirements](#uploading-reference-media) before using a depth clip as a reference.
 
+## Automatic updates for Git installations
+
+After running the Codex or Cursor installer from a Git checkout, MCP checks the installation's recorded Git origin at startup and every six hours. New descendant commits on `master` are prepared and built in a separate directory before the installer updates the MCP configuration and bundled skills. Keep the original checkout available and configure noninteractive Git access to its origin.
+
+Existing sessions can finish their work. Reconnect MCP to load the updated installation. Cursor retains its original global or project installation scope. Existing users can enable this workflow by updating their checkout and rerunning their original installer. Set `TOPMEDIAI_AUTO_UPDATE=0` in the MCP launch environment to disable background checks.
+
 ## Video preview
 
 When video completes, call `preview_video_task` with the original `task_handle` to show a read-only inline player and include named original video links. The player supports click-to-play, pause, seeking, volume, fullscreen, and retry. Show successful versions for partial results without reopening unchanged cards.

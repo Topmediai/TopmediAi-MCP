@@ -7,6 +7,7 @@ import { isAbsolute, join, relative, resolve } from 'node:path';
 import { promisify } from 'node:util';
 import { pathToFileURL } from 'node:url';
 import { installCursor, parseCursorArguments } from '../scripts/install-cursor.js';
+import { updateSettings } from '../scripts/auto-update.js';
 import { cursorConfiguration } from '../scripts/setup-cursor.js';
 import { pluginConfiguration } from '../scripts/setup-plugin.js';
 import { ROOT } from '../src/config.js';
@@ -69,7 +70,9 @@ test('Cursor installation preserves other servers/settings and backs up the exac
   const config = JSON.parse(await readFile(installed.configPath, 'utf8'));
   assert.deepEqual(config.customSetting, { enabled: true });
   assert.equal(config.mcpServers.unrelated.headers.Authorization, 'synthetic-other-secret');
-  assert.deepEqual(config.mcpServers.topmediai, cursorConfiguration(undefined, {}).mcpServers.topmediai);
+  const expected = cursorConfiguration(undefined, {}).mcpServers.topmediai;
+  Object.assign(expected.env, updateSettings('cursor', directory, {}));
+  assert.deepEqual(config.mcpServers.topmediai, expected);
   assert.ok(!JSON.stringify(config).includes('synthetic-old-secret'));
   assert.equal(installed.backups.length, 3);
   assert.deepEqual(new Set(await Promise.all(installed.backups.map(path => readFile(path, 'utf8')))), new Set([original, oldSkill, oldReference]));

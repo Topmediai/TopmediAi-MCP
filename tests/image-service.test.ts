@@ -1,3 +1,4 @@
+import { createRequire } from 'node:module';
 import test, { type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtemp, rm, readFile, writeFile } from 'node:fs/promises';
@@ -184,7 +185,7 @@ test('stdio MCP preserves image tools and discovers multimedia tools with the re
       TOPMEDIAI_ALLOW_PAID_GENERATION: 'false', TOPMEDIAI_DATA_DIR: resolve(cfg.dataDir, 'protocol'),
       LOCALAPPDATA: cfg.dataDir, APPDATA: cfg.dataDir, HOME: cfg.dataDir, USERPROFILE: cfg.dataDir } });
   await client.connect(transport); t.after(() => client.close());
-  assert.equal(client.getServerVersion()?.version, '1.0.0');
+  assert.equal(client.getServerVersion()?.version, createRequire(import.meta.url)('../../package.json').version);
   const tools = (await client.listTools()).tools;
   assert.equal(tools.length, 35);
   assert.ok(tools.some(tool => tool.name === 'upload_reference_image'));

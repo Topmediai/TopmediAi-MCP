@@ -1,3 +1,4 @@
+import { updateSettings } from './auto-update.js';
 import { randomUUID } from 'node:crypto';
 import { lstat, mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
@@ -82,13 +83,25 @@ export async function installCursor(options: CursorInstallOptions = {}) {
   const environment = options.environment ?? DEFAULT_ENVIRONMENT;
   const config = cursorConfiguration(environment, options.env ?? process.env);
   const directory = resolve(options.cursorDirectory ?? resolve(homedir(), '.cursor'));
+  Object.assign(config.mcpServers.topmediai.env, updateSettings('cursor', directory, options.env ?? process.env));
   const configPath = resolve(directory, 'mcp.json');
   const skillPath = resolve(directory, 'skills/topmediai-mcp/SKILL.md');
   const originalConfig = await readExisting(configPath);
   // Validate and load all inputs before changing any user files.
   const configText = mergeConfiguration(originalConfig, config);
-  const adSkillFiles = JSON.parse(await readFile(resolve(ROOT, 'scripts/ad-skill-files.json'), 'utf8')) as string[];
-  const skillPaths = ['topmediai-mcp/SKILL.md', ...adSkillFiles];
+  const previousRoot = (options.env ?? process.env).TOPMEDIAI_UPDATE_FROM;
+  if (previousRoot) {
+    const oldEntry = JSON.parse((originalConfig ?? '{}').replace(/^\uFEFF/, '')).mcpServers?.topmediai;
+    if (oldEntry?.args?.[0] !== resolve(previousRoot, 'dist/src/index.js') ||
+        oldEntry.env?.TOPMEDIAI_UPDATE_TARGET !== directory) {
+      throw new TopMediaiError('CURSOR_CONFIG_CHANGED', 'This installation changed while an update was being prepared.');
+    }
+  }
+  const manifest = async (root: string): Promise<string[]> =>
+    ['topmediai-mcp/SKILL.md', ...JSON.parse(await readFile(resolve(root, 'scripts/ad-skill-files.json'), 'utf8'))];
+  const currentSkills = new Set(await manifest(ROOT));
+  const oldSkills = previousRoot ? await manifest(previousRoot) : [];
+  const skillPaths = [...new Set([...currentSkills, ...oldSkills])];
   const skillDirectories = new Set<string>();
   for (const relative of skillPaths) {
     const parts = relative.split('/');
@@ -111,7 +124,12 @@ export async function installCursor(options: CursorInstallOptions = {}) {
   const skillFiles = await Promise.all(skillPaths.map(async relative => {
     const path = resolve(directory, 'skills', relative);
     const original = await readExisting(path);
-    const text = await readFile(resolve(ROOT, 'plugin/skills', relative), 'utf8');
+    let text = original;
+    if (currentSkills.has(relative)) {
+      text = await readFile(resolve(ROOT, 'plugin/skills', relative), 'utf8');
+    } else if (original !== null && original === await readFile(resolve(previousRoot!, 'plugin/skills', relative), 'utf8')) {
+      text = null; // Remove only retired, unmodified managed files.
+    }
     const backupName = path === skillPath ? 'SKILL.md' : `skills/${relative}`;
     return { path, text, original, backupName };
   }));
@@ -121,18 +139,30 @@ export async function installCursor(options: CursorInstallOptions = {}) {
   ].filter(file => file.text !== file.original);
   const backupDirectory = resolve(directory, 'backups/topmediai-mcp', randomUUID());
   const backups: string[] = [];
-  for (const file of files) {
-    if (await readExisting(file.path) !== file.original) {
-      throw new TopMediaiError('CURSOR_CONFIG_CHANGED', 'Cursor configuration changed during installation. Run the installer again after saving your changes.');
+  const written: typeof files = [];
+  try {
+    for (const file of files) {
+      if (await readExisting(file.path) !== file.original) {
+        throw new TopMediaiError('CURSOR_CONFIG_CHANGED', 'Cursor configuration changed during installation. Run the installer again after saving your changes.');
+      }
+      await mkdir(dirname(file.path), { recursive: true });
+      if (file.original !== null) {
+        const backupPath = resolve(backupDirectory, file.backupName);
+        await mkdir(dirname(backupPath), { recursive: true });
+        await writeFile(backupPath, file.original, { encoding: 'utf8', flag: 'wx', mode: 0o600 });
+        backups.push(backupPath);
+      }
+      if (file.text === null) await unlink(file.path);
+      else await atomicWrite(file.path, file.text);
+      written.push(file);
     }
-    await mkdir(dirname(file.path), { recursive: true });
-    if (file.original !== null) {
-      const backupPath = resolve(backupDirectory, file.backupName);
-      await mkdir(dirname(backupPath), { recursive: true });
-      await writeFile(backupPath, file.original, { encoding: 'utf8', flag: 'wx', mode: 0o600 });
-      backups.push(backupPath);
+  } catch (error) {
+    for (const file of written.reverse()) {
+      if (await readExisting(file.path) !== file.text) continue;
+      if (file.original === null) await unlink(file.path);
+      else await atomicWrite(file.path, file.original);
     }
-    await atomicWrite(file.path, file.text);
+    throw error;
   }
   return { environment, configPath, skillPath, backups, changed: files.length > 0 };
 }

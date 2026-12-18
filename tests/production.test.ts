@@ -1,3 +1,4 @@
+import { createRequire } from 'node:module';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
@@ -138,7 +139,7 @@ test('production image upload, text/image generation and recovery use only direc
 test('production stdio entry starts with the release version and the complete tool set', async () => {
   const checked = await checkPluginServer({ command: process.execPath, args: [resolve(ROOT, 'dist/src/index.js')],
     env: { ...productionEnvironment, TOPMEDIAI_TOKEN: token, TOPMEDIAI_PRODUCTION_GATEWAY_HOST: '' } });
-  assert.equal(checked.server_version, '1.0.0'); assert.equal(checked.tool_count, 35);
+  assert.equal(checked.server_version, createRequire(import.meta.url)('../../package.json').version); assert.equal(checked.tool_count, 35);
   assert.equal(checked.environment, 'production'); assert.equal(checked.api_connection_mode, 'direct');
   assert.equal(checked.credential_refresh_enabled, true);
   assert.equal(checked.backend_account_verified, false);

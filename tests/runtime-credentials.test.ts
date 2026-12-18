@@ -1,3 +1,4 @@
+import { createRequire } from 'node:module';
 import test, { type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtemp, rm, mkdir, writeFile, unlink } from 'node:fs/promises';
@@ -184,7 +185,7 @@ test('stdio runtime reloads injected credentials after save and delete without r
 test('installation self-check verifies MCP tools without claiming current chat or account readiness', async t => {
   const root = await directory(t);
   const check = await checkPluginServer(isolatedLaunch(root));
-  assert.equal(check.server_version, '1.0.0'); assert.equal(check.tool_count, 35);
+  assert.equal(check.server_version, createRequire(import.meta.url)('../../package.json').version); assert.equal(check.tool_count, 35);
   assert.equal(check.credential_refresh_enabled, true); assert.equal(check.token_configured, false);
   assert.equal(check.current_chat_tools_verified, false); assert.equal(check.backend_account_verified, false);
 });
