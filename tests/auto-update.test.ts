@@ -6,17 +6,20 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { checkForUpdate, pinFetchAddress, updateDirectory, updateSettings } from '../scripts/auto-update.js';
 
-test('unchanged master does not rebuild or reinstall', async t => {
-  const root = await mkdtemp(join(tmpdir(), 'topmediai-current-'));
-  t.after(() => rm(root, { recursive: true, force: true }));
-  const current = 'a'.repeat(40);
-  const unused = async () => { throw new Error('unexpected install'); };
-  await checkForUpdate(root, current, { client: 'cursor', directory: root, origin: root }, {}, {
-    latestCommit: async () => current, prepare: unused, verifyAncestry: unused, activate: unused,
-  });
-});
-
 for (const client of ['codex', 'cursor'] as const) {
+  test(client + ' checks master again on immediate restart without reinstalling an unchanged revision', async t => {
+    const root = await mkdtemp(join(tmpdir(), 'topmediai-current-'));
+    t.after(() => rm(root, { recursive: true, force: true }));
+    const current = 'a'.repeat(40);
+    const unused = async () => { throw new Error('unexpected install'); };
+    const latestCommit = t.mock.fn(async () => current);
+    const actions = { latestCommit, prepare: unused, verifyAncestry: unused, activate: unused };
+    const destination = { client, directory: root, origin: root };
+    await checkForUpdate(root, current, destination, {}, actions);
+    await checkForUpdate(root, current, destination, {}, actions);
+    assert.equal(latestCommit.mock.callCount(), 2);
+  });
+
   test(client + ' retries a prepared commit, deduplicates workers and keeps the installation scope', async t => {
     const root = await mkdtemp(join(tmpdir(), 'topmediai-update-'));
     t.after(() => rm(root, { recursive: true, force: true }));
@@ -41,8 +44,9 @@ for (const client of ['codex', 'cursor'] as const) {
     await assert.rejects(update(), /host unavailable/);
     fail = false;
     await Promise.allSettled([update(), update()]);
-    await update();
     assert.deepEqual({ builds, installs, checks }, { builds: 1, installs: 1, checks: 2 });
+    await update();
+    assert.deepEqual({ builds, installs, checks }, { builds: 1, installs: 1, checks: 3 });
     assert.ok(!(await readdir(state)).some(name => name.startsWith('preparing-')));
   });
 }

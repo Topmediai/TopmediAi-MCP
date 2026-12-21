@@ -183,8 +183,7 @@ export async function checkForUpdate(state: string, current: string, destination
   try {
     db.exec('BEGIN IMMEDIATE');
     db.exec('CREATE TABLE IF NOT EXISTS branch_updates(id INTEGER PRIMARY KEY, checked INTEGER, revision TEXT)');
-    const last = db.prepare('SELECT checked, revision FROM branch_updates WHERE id=1').get();
-    if (last?.revision === current && Date.now() - Number(last.checked) < interval) return;
+    // The timer controls periodic checks. A recent check must never suppress a new MCP startup.
     const commit = await actions.latestCommit(env);
     if (!sha.test(commit)) throw new Error('Invalid revision');
     if (commit !== current) {
