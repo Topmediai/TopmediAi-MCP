@@ -2,7 +2,7 @@ import { App } from '@modelcontextprotocol/ext-apps';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { previewImageUrl } from '../image-display.js';
 
-const app = new App({ name: 'TopMediai image preview', version: '1.0.0' }, {});
+const app = new App({ name: 'TopMediai image preview', version: '1.1.1' }, {});
 const status = document.querySelector<HTMLElement>('#task-status')!;
 const notice = document.querySelector<HTMLElement>('#notice')!;
 const gallery = document.querySelector<HTMLElement>('#gallery')!;

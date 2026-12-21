@@ -2,7 +2,7 @@
 
 [English](../../README.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · **Deutsch** · [Français](README.fr.md) · [Español](README.es.md) · [Italiano](README.it.md) · [繁體中文](README.zh-TW.md)
 
-Lokaler TypeScript-MCP-Server über stdio und Codex-Plugin für TopMediai. Version **1.0.0** unterstützt Bildgenerierung, Bild-zu-Bild, Musik, Video, Videos mit gemischten Referenzmedien, Text-to-Speech (TTS) und Speech-to-Speech (STS). Enthalten sind Modellkataloge, Kostenschätzungen, Budgetprüfung, Aufgabenwiederherstellung sowie Bild-, Audio- und Videovorschau. Rauschunterdrückung, Stimmenklonen und Musikvideos sind nicht verfügbar.
+Lokaler TypeScript-MCP-Server über stdio und Codex-Plugin für TopMediai. Version **1.1.1** unterstützt Bildgenerierung, Bild-zu-Bild, Musik, Video, Videos mit gemischten Referenzmedien, Text-to-Speech (TTS) und Speech-to-Speech (STS). Enthalten sind Modellkataloge, Kostenschätzungen, Budgetprüfung, Aufgabenwiederherstellung sowie Bild-, Audio- und Videovorschau. Rauschunterdrückung, Stimmenklonen und Musikvideos sind nicht verfügbar.
 
 Die Generierung nutzt die Kontingente des angemeldeten Kontos. Vor dem Absenden den Modellkatalog und ein genaues Angebot abrufen; Budget und Bestätigungspräferenzen des aktuellen Chats beachten. Uploads benötigen die Erlaubnis zur externen Speicherung. Hochgeladene URLs können öffentlich zugänglich sein. Siehe [Daten und Datenschutz (Englisch)](../privacy.md).
 
@@ -86,7 +86,7 @@ Nach Abschluss `preview_video_task` mit dem ursprünglichen `task_handle` aufruf
 
 Die Vorschau liest gespeicherte kontoabhängige Aufgaben ohne Backend-Abfragen, lokale Mediendownloads, Generierung, Kosten oder Änderungen an Aufgaben. Medien werden nur von genehmigten Video-CDNs ohne Kontozugangsdaten geladen. Fehlende UI-/Formatunterstützung oder Wiedergabefehler erhalten Originallinks und rechtfertigen keine Neugenerierung. Browsernavigation, Screenshots und Downloads erfordern ausdrückliche Nutzeranfragen.
 
-Paket aktualisieren, MCP neu verbinden und `server_version=1.0.0`, 35 Tools sowie `preview_video_task` prüfen. Darstellung und Vollbild hängen vom Host ab.
+Paket aktualisieren, MCP neu verbinden und `server_version=1.1.1`, 35 Tools sowie `preview_video_task` prüfen. Darstellung und Vollbild hängen vom Host ab.
 
 ## Referenzmedien hochladen
 

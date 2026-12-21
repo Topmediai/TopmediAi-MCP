@@ -2,7 +2,7 @@ import { App } from '@modelcontextprotocol/ext-apps';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { videoPreviewItems, type VideoPreviewItem, type VideoPreviewTask } from '../video-display.js';
 
-const app = new App({ name: 'TopMediai video preview', version: '1.0.0' }, {});
+const app = new App({ name: 'TopMediai video preview', version: '1.1.1' }, {});
 const status = document.querySelector<HTMLElement>('#task-status')!;
 const model = document.querySelector<HTMLElement>('#model')!;
 const notice = document.querySelector<HTMLElement>('#notice')!;

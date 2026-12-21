@@ -2,7 +2,7 @@
 
 [English](../../README.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · **Italiano** · [繁體中文](README.zh-TW.md)
 
-Server MCP locale TypeScript tramite stdio e plugin Codex per TopMediai. La versione **1.0.0** supporta generazione di immagini, immagine a immagine, musica, video, video con riferimenti multimediali, sintesi vocale (TTS) e conversione vocale (STS). Include cataloghi, stime dei costi, verifica del budget, recupero delle attività e anteprime di immagini, audio e video. Riduzione del rumore, clonazione vocale e video musicali non sono disponibili.
+Server MCP locale TypeScript tramite stdio e plugin Codex per TopMediai. La versione **1.1.1** supporta generazione di immagini, immagine a immagine, musica, video, video con riferimenti multimediali, sintesi vocale (TTS) e conversione vocale (STS). Include cataloghi, stime dei costi, verifica del budget, recupero delle attività e anteprime di immagini, audio e video. Riduzione del rumore, clonazione vocale e video musicali non sono disponibili.
 
 La generazione utilizza i diritti dell’account connesso. Consulta i modelli e ottieni un preventivo esatto prima dell’invio, rispettando budget e preferenze di conferma della conversazione. Il caricamento richiede il consenso alla memorizzazione esterna; gli URL possono essere accessibili pubblicamente. Vedi [Dati e privacy (inglese)](../privacy.md).
 
@@ -86,7 +86,7 @@ Al completamento chiama `preview_video_task` con il `task_handle` originale e ag
 
 L’anteprima legge attività salvate dell’account senza interrogare il backend, scaricare file in locale, generare, addebitare o modificare attività. Carica media solo da CDN video autorizzate, senza credenziali. Errori di interfaccia, formato o riproduzione mantengono i link originali e non giustificano nuove generazioni. Navigazione, screenshot e download richiedono una richiesta esplicita.
 
-Aggiorna il pacchetto, riconnetti MCP e verifica `server_version=1.0.0`, 35 strumenti e `preview_video_task`. Visualizzazione e schermo intero dipendono dall’host.
+Aggiorna il pacchetto, riconnetti MCP e verifica `server_version=1.1.1`, 35 strumenti e `preview_video_task`. Visualizzazione e schermo intero dipendono dall’host.
 
 ## Caricamento dei riferimenti
 

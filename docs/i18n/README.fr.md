@@ -2,7 +2,7 @@
 
 [English](../../README.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Deutsch](README.de.md) · **Français** · [Español](README.es.md) · [Italiano](README.it.md) · [繁體中文](README.zh-TW.md)
 
-Serveur MCP local TypeScript utilisant stdio et plugin Codex pour TopMediai. La version **1.0.0** prend en charge la génération d’images, l’image vers image, la musique, la vidéo, la vidéo avec références multimédias, la synthèse vocale (TTS) et la conversion de voix (STS). Elle propose catalogues de modèles, estimations de coût, validation du budget, reprise des tâches et aperçus image/audio/vidéo. La réduction du bruit, le clonage vocal et les clips musicaux ne sont pas disponibles.
+Serveur MCP local TypeScript utilisant stdio et plugin Codex pour TopMediai. La version **1.1.1** prend en charge la génération d’images, l’image vers image, la musique, la vidéo, la vidéo avec références multimédias, la synthèse vocale (TTS) et la conversion de voix (STS). Elle propose catalogues de modèles, estimations de coût, validation du budget, reprise des tâches et aperçus image/audio/vidéo. La réduction du bruit, le clonage vocal et les clips musicaux ne sont pas disponibles.
 
 La génération utilise les droits du compte connecté. Consultez les modèles et obtenez un devis exact avant tout envoi, puis respectez le budget et les préférences de confirmation de la conversation. L’envoi de fichiers nécessite une autorisation de stockage externe ; leurs URL peuvent être accessibles publiquement. Voir [Données et confidentialité (anglais)](../privacy.md).
 
@@ -86,7 +86,7 @@ Après génération, appelez `preview_video_task` avec le `task_handle` initial 
 
 L’aperçu lit les tâches enregistrées du compte sans interrogation du serveur de génération, téléchargement local, génération, dépense ni modification des tâches. Seuls les CDN vidéo autorisés fournissent les médias, sans identifiants du compte. Une interface ou un format incompatible, ou un échec de lecture, conserve les liens originaux et ne justifie jamais une régénération. Navigation, captures et téléchargements exigent une demande explicite.
 
-Actualisez le paquet, reconnectez le MCP et vérifiez `server_version=1.0.0`, 35 outils et `preview_video_task`. L’affichage et le plein écran dépendent de l’hôte.
+Actualisez le paquet, reconnectez le MCP et vérifiez `server_version=1.1.1`, 35 outils et `preview_video_task`. L’affichage et le plein écran dépendent de l’hôte.
 
 ## Envoi des références
 

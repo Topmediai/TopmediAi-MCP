@@ -14,7 +14,7 @@ function option(name: string) { return args.find(arg => arg.startsWith(`--${name
 const generate = args.includes('--generate');
 const resumeId = option('request-id');
 const budget = Number(option('max-credits'));
-const client = new Client({ name: 'topmediai-mcp-diagnostics', version: '1.0.0' });
+const client = new Client({ name: 'topmediai-mcp-diagnostics', version: '1.1.1' });
 function selectedEnvironment(): Environment {
   const flags: string[] = [];
   for (let i = 0; i < args.length; i++) {

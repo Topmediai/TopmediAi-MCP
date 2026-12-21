@@ -2,7 +2,7 @@ import { App } from '@modelcontextprotocol/ext-apps';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { audioPreviewItems, type AudioPreviewItem, type AudioPreviewTask } from '../audio-display.js';
 
-const app = new App({ name: 'TopMediai audio preview', version: '1.0.0' }, {});
+const app = new App({ name: 'TopMediai audio preview', version: '1.1.1' }, {});
 const heading = document.querySelector<HTMLElement>('#heading')!;
 const status = document.querySelector<HTMLElement>('#task-status')!;
 const model = document.querySelector<HTMLElement>('#model')!;
